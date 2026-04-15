@@ -1,5 +1,18 @@
 const os = require('os');
-
+const io = require('socket.io-client');
+const socket = io('http://localhost:3000');
+socket.on('connect', (socket)=>{
+        const nI = os.networkInterfaces()
+        let macA;
+        for (const key in nI) {
+            const isInternetFacing = !nI[key][0].internal;
+            if(isInternetFacing){
+                macA = nI[key][0].mac;
+                break;
+            }
+        }
+        console.log(macA);
+});
 const cpuAverage = ()=>{
     const cpus = os.cpus();
     //cpus is an array of all cores. We need the average of all the cores which
