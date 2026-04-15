@@ -3,7 +3,7 @@
 const socketMain = (io,pid)=>{
     io.on("connection", (socket) => {
         const auth = socket.handshake.auth;
-        if(!auth || auth.token !== '213sgdvgfisisjsijs'){
+        if(!auth){
             socket.disconnect();
             console.log("Someone tried to connect without a token!");
             return;
@@ -11,14 +11,20 @@ const socketMain = (io,pid)=>{
         if(auth.token === '213sgdvgfisisjsijs'){
             socket.join('nodeClient');
         }
-        if(auth.token === '213sgdvgfisisjsi'){
+        else if(auth.token === '213sgdvgfisisjsi'){
             socket.join('reactClient');
+        }
+        else{
+            socket.disconnect();
+            console.log("Someone tried to connect with an invalid token!");
+            return;
         }
         console.log(`Someone connected on worker ${process.pid }`);
         socket.emit('welcome',"Welcome to our cluster driven socket.io server!");
 
         socket.on('perfData',(data)=>{
             console.log("Tick...",pid,data.macA);
+            socket.to('reactClient').emit('perfData',data);
 
         })
 
