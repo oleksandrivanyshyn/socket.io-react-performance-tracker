@@ -1,20 +1,32 @@
+import { useEffect, useState } from 'react';
 import './App.css';
 import socket from './utilities/socketConnection';
-import {useEffect, useState} from "react";
-import Widget from "./perfDataComponents/Widget";
+import Widget from './perfDataComponents/Widget';
 
 function App() {
-  const [perfData,setPerfData] = useState({});
+
+  const [ performanceData, setPerformanceData] = useState({})
+  const perfMachineData = {};
+
   useEffect(()=>{
     socket.on('perfData',(data)=>{
-
-      const copyPerfData = {...perfData};
-      copyPerfData[data.macA] = data;
-      setPerfData(copyPerfData);
-    });
+      perfMachineData[data.macA] = data;
+    })
   },[])
-  return <Widget data={perfData['50:28:4a:65:5b:f3']}/>;
 
+  useEffect(()=>{
+    setInterval(()=>{
+      setPerformanceData(perfMachineData)
+    },1000)
+  },[])
+
+  const widgets = Object.values(performanceData).map(d=><Widget data={d} key={d.macA} />)
+
+  return (
+      <div className="container">
+        {widgets}
+      </div>
+  );
 }
 
 export default App;

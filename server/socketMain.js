@@ -2,6 +2,7 @@
 
 const socketMain = (io,pid)=>{
     io.on("connection", (socket) => {
+        let machineMacA;
         const auth = socket.handshake.auth;
         if(!auth){
             socket.disconnect();
@@ -24,8 +25,11 @@ const socketMain = (io,pid)=>{
 
         socket.on('perfData',(data)=>{
             console.log("Tick...",pid,data.macA);
-            socket.to('reactClient').emit('perfData',data);
-
+            if(!machineMacA){
+                machineMacA = data.macA
+                io.to('reactClient').emit('connectedOrNot',{machineMacA,isAlive:true})
+            }
+            io.to('reactClient').emit('perfData',data)
         })
 
         socket.on('testConnection',(data)=>{
@@ -35,7 +39,9 @@ const socketMain = (io,pid)=>{
             console.log(data);
         })
 
-
+        socket.on('disconnect',(reason)=>{
+            io.to('reactClient').emit('connectedOrNot',{machineMacA,isAlive:false})
+        })
     });
 }
 
