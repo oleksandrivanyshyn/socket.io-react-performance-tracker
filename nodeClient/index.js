@@ -1,7 +1,13 @@
 const os = require('os');
 const io = require('socket.io-client');
-const socket = io('http://localhost:3000');
-socket.on('connect', (socket)=>{
+const options = {
+    auth:{
+        token:'213sgdvgfisisjsijs'
+    }
+}
+
+const socket = io('http://localhost:3000', options);
+socket.on('connect', ()=>{
         const nI = os.networkInterfaces()
         let macA;
         for (const key in nI) {
@@ -12,6 +18,14 @@ socket.on('connect', (socket)=>{
             }
         }
         console.log(macA);
+        const perfDataInterval = setInterval(async()=>{
+            const perfData = await performanceLoadData();
+            perfData.macA = macA;
+            socket.emit('perfData',perfData);
+        },1000)
+        socket.on('disconnect',()=>{
+            clearInterval(perfDataInterval);
+        })
 });
 const cpuAverage = ()=>{
     const cpus = os.cpus();

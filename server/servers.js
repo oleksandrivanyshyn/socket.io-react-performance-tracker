@@ -71,7 +71,5 @@ if (cluster.isPrimary) {
   //socketMain is OUR file where our emits and listens happen.
   //it needs the io object
   // socketMain(io,process.pid);
-  io.on("connection", (socket) => {
-    io.emit('welcome',"Welcome to our cluster driven socket.io server!");
-  })
+  socketMain(io,process.pid);
 }
